@@ -1,0 +1,83 @@
+.container {
+    background: #f8fafc;
+    border-radius: 18px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+    padding: 32px 24px;
+    margin-bottom: 24px;
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+}
+
+h3 {
+    color: #2d3748;
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+}
+
+.formGroup {
+    margin-bottom: 18px;
+}
+
+.input {
+    width: 90%;
+    padding: 10px 12px;
+    margin: 8px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border 0.2s;
+}
+
+.input:focus {
+    border: 1.5px solid #6366f1;
+    outline: none;
+}
+
+.button {
+    background: linear-gradient(90deg, #6366f1 60%, #60a5fa 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    margin: 8px 8px 8px 0;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.08);
+    transition: background 0.2s, transform 0.1s;
+}
+
+.button:hover {
+    background: linear-gradient(90deg, #4f46e5 60%, #2563eb 100%);
+    transform: translateY(-2px) scale(1.03);
+}
+
+.card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    padding: 18px 16px;
+    margin-top: 18px;
+    text-align: center;
+}
+
+.qrImg {
+    margin-top: 10px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 4px rgba(99, 102, 241, 0.08);
+}
+
+#scanner {
+    border-radius: 12px;
+    border: 1.5px dashed #6366f1;
+    background: #f1f5f9;
+    margin-top: 10px;
+}
+
+pre {
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.98rem;
+    color: #374151;
+    overflow-x: auto;
+}
