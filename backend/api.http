@@ -1,0 +1,9 @@
+### Register a new librarian
+POST http://localhost:5001/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "muskan.librarian",
+    "password": "password123",
+    "role": "librarian"
+}

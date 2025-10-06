@@ -1,23 +1,21 @@
 import React from 'react';
-import RegisterStudent from './components/RegisterStudent';
-import AddBook from './components/AddBook';
-import IssueReturn from './components/IssueReturn';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import LoginPage from './pages/LoginPage';
+import LibrarianDashboard from './components/LibrarianDashboard';
+import IssueReturnPage from './pages/IssueReturnPage';
+import StudentProfilePage from './pages/StudentProfilePage';
 
 function App() {
   return (
-    <div style={{ padding: 20 }}>
-      <h1>Smart Track - Library Module</h1>
-      <div style={{ display: 'flex', gap: 20 }}>
-        <div style={{ flex: 1 }}>
-          <RegisterStudent />
-          <hr />
-          <AddBook />
-        </div>
-        <div style={{ flex: 1 }}>
-          <IssueReturn />
-        </div>
-      </div>
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        {/* These should be protected routes */}
+        <Route path="/dashboard" element={<LibrarianDashboard />} />
+        <Route path="/issue-return" element={<IssueReturnPage />} />
+        <Route path="/student-profile" element={<StudentProfilePage />} />
+      </Routes>
+    </Router>
   );
 }
 

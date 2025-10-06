@@ -1,100 +1,110 @@
+const Transaction = require("../models/Transaction");
 const Student = require("../models/Student");
 const Book = require("../models/Book");
-const Transaction = require("../models/Transaction");
-const { calcFine } = require("../utils/fineCalculator");
 
-const DUE_DAYS = 15;
+const MAX_BOOKS_ALLOWED = 3;
 const FINE_PER_DAY = 5;
 
+// Issue a book
 exports.issueBook = async (req, res) => {
+  const { student_id, book_barcode } = req.body;
   try {
-    const { studentId, bookId } = req.body;
-    if (!studentId || !bookId)
-      return res.status(400).json({ message: "studentId and bookId required" });
-
-    const student = await Student.findOne({ studentId });
+    const student = await Student.findOne({ student_id });
     if (!student) return res.status(404).json({ message: "Student not found" });
 
-    const activeCount = await Transaction.countDocuments({
-      student: student._id,
-      status: "Issued",
-    });
-    if (activeCount >= student.maxBooks)
-      return res.status(400).json({ message: "Max book limit reached" });
-
-    const book = await Book.findOne({ bookId });
+    const book = await Book.findOne({ barcode: book_barcode });
     if (!book) return res.status(404).json({ message: "Book not found" });
-    if (book.status !== "Available")
-      return res.status(400).json({ message: "Book already issued" });
 
-    const issueDate = new Date();
-    const dueDate = new Date(issueDate);
-    dueDate.setDate(issueDate.getDate() + DUE_DAYS);
+    if (student.issuedBooks.length >= MAX_BOOKS_ALLOWED) {
+      return res
+        .status(400)
+        .json({
+          message: `Student already has ${MAX_BOOKS_ALLOWED} books issued.`,
+        });
+    }
+    if (book.status === "Issued") {
+      return res.status(400).json({ message: "Book is already issued." });
+    }
 
-    const tx = await Transaction.create({
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 15); // 15 days due date
+
+    const transaction = new Transaction({
       student: student._id,
       book: book._id,
-      issueDate,
-      dueDate,
-      status: "Issued",
+      due_date: dueDate,
     });
+    await transaction.save();
 
     book.status = "Issued";
     await book.save();
 
-    return res.json({ message: "Book issued", transaction: tx });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: err.message });
+    student.issuedBooks.push(book._id);
+    await student.save();
+
+    res.status(201).json({ message: "Book issued successfully", transaction });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
   }
 };
 
+// Return a book
 exports.returnBook = async (req, res) => {
+  const { book_barcode } = req.body;
   try {
-    const { bookId } = req.body;
-    if (!bookId) return res.status(400).json({ message: "bookId required" });
-
-    const book = await Book.findOne({ bookId });
+    const book = await Book.findOne({ barcode: book_barcode });
     if (!book) return res.status(404).json({ message: "Book not found" });
 
-    const tx = await Transaction.findOne({
+    const transaction = await Transaction.findOne({
       book: book._id,
       status: "Issued",
-    }).populate("student");
-    if (!tx)
+    });
+    if (!transaction)
       return res
-        .status(400)
-        .json({ message: "No active transaction found for this book" });
+        .status(404)
+        .json({ message: "No active issue transaction found for this book." });
 
     const returnDate = new Date();
-    const fine = calcFine(tx.dueDate, returnDate, FINE_PER_DAY);
+    let fine = 0;
+    if (returnDate > transaction.due_date) {
+      const diffTime = Math.abs(returnDate - transaction.due_date);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      fine = diffDays * FINE_PER_DAY;
+    }
 
-    tx.returnDate = returnDate;
-    tx.fine = fine;
-    tx.status = "Returned";
-    await tx.save();
+    transaction.return_date = returnDate;
+    transaction.status = "Returned";
+    transaction.fine = fine;
+    await transaction.save();
 
     book.status = "Available";
     await book.save();
 
-    return res.json({ message: "Book returned", transaction: tx });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: err.message });
+    await Student.updateOne(
+      { _id: transaction.student },
+      { $pull: { issuedBooks: book._id } }
+    );
+
+    res
+      .status(200)
+      .json({
+        message: "Book returned successfully",
+        fine_charged: fine,
+        transaction,
+      });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
   }
 };
 
-exports.getStudentTransactions = async (req, res) => {
+// Get all transaction logs
+exports.getLogs = async (req, res) => {
   try {
-    const { studentId } = req.params;
-    const student = await Student.findOne({ studentId });
-    if (!student) return res.status(404).json({ message: "Student not found" });
-
-    const txs = await Transaction.find({ student: student._id }).populate(
-      "book"
-    );
-    res.json(txs);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+    const logs = await Transaction.find()
+      .populate("student", "name student_id")
+      .populate("book", "title barcode");
+    res.status(200).json(logs);
+  } catch (error) {
+    res.status(500).json({ message: "Server Error" });
   }
 };

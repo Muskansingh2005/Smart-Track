@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-
 const TransactionSchema = new mongoose.Schema({
   student: {
     type: mongoose.Schema.Types.ObjectId,
@@ -7,12 +6,12 @@ const TransactionSchema = new mongoose.Schema({
     required: true,
   },
   book: { type: mongoose.Schema.Types.ObjectId, ref: "Book", required: true },
-  issueDate: { type: Date, default: Date.now },
-  dueDate: { type: Date },
-  returnDate: { type: Date },
-  fine: { type: Number, default: 0 },
+  issue_date: { type: Date, default: Date.now },
+  due_date: { type: Date, required: true },
+  return_date: { type: Date, default: null },
   status: { type: String, enum: ["Issued", "Returned"], default: "Issued" },
-  createdAt: { type: Date, default: Date.now },
+  fine: { type: Number, default: 0 },
+  fine_status: { type: String, enum: ["Pending", "Paid"], default: "Pending" },
 });
 
 module.exports = mongoose.model("Transaction", TransactionSchema);
